@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"io"
 	"log"
-	"strings"
+	"bytes"
 	"sync"
 )
 
@@ -24,7 +24,7 @@ func processFile(file io.Reader, numWorkers int, chunkSize int) {
 				for _, payload := range chunk.payloads {
 					// Actual processing logic goes here
 					// fmt.Println(string(payload.Data))
-					r := csv.NewReader(strings.NewReader(string(payload.Data)))
+					r := csv.NewReader(bytes.NewReader(payload.Data))
 
 					fields, err := r.Read()
 					if err != nil {
