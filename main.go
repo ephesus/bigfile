@@ -47,9 +47,9 @@ func main() {
 	log.Printf("Processing completed in %v", time.Since(startTime))
 }
 
-func printMemStats(do_loop bool) {
+func printMemStats(doLoop bool) {
 	var m runtime.MemStats
-	if do_loop == false {
+	if !doLoop {
 		actuallyPrintStats(&m)
 		return
 	}
