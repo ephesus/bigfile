@@ -2,8 +2,11 @@ package main
 
 import (
 	"bufio"
+	"encoding/csv"
+	"fmt"
 	"io"
 	"log"
+	"strings"
 	"sync"
 )
 
@@ -16,16 +19,29 @@ func processFile(file io.Reader, numWorkers int, chunkSize int) {
 		wg.Add(1)
 		go func(workerId int) {
 			defer wg.Done()
+			var Tokyo_count int = 0
 			for chunk := range payloadChan {
 				for _, payload := range chunk.payloads {
 					// Actual processing logic goes here
 					// fmt.Println(string(payload.Data))
+					r := csv.NewReader(strings.NewReader(string(payload.Data)))
+
+					fields, err := r.Read()
+					if err != nil {
+						fmt.Println("CSV Error:", err)
+						return
+					}
+
+					if fields[5] == "Tokyo" {
+						Tokyo_count++
+					}
 
 					releasePayload(payload)
 				}
 
 				releaseChunk(chunk)
 			}
+			fmt.Println(Tokyo_count)
 		}(i)
 	}
 

@@ -39,15 +39,29 @@ func main() {
 	log.Printf("Number of workers: %d", *workers)
 	log.Printf("Chunks size: %d", *chunkSize)
 
+	go printMemStats(true)
+
 	processFile(file, *workers, *chunkSize)
 
-	printMemStats()
+	printMemStats(false)
 	log.Printf("Processing completed in %v", time.Since(startTime))
 }
 
-func printMemStats() {
+func printMemStats(do_loop bool) {
 	var m runtime.MemStats
-	runtime.ReadMemStats(&m)
+	if do_loop == false {
+		actuallyPrintStats(&m)
+		return
+	}
+
+	for {
+		time.Sleep(5 * time.Second)
+		actuallyPrintStats(&m)
+	}
+}
+
+func actuallyPrintStats(m *runtime.MemStats) {
+	runtime.ReadMemStats(m)
 
 	log.Printf("Memory stats: Alloc=%.2fMB, TotalAlloc=%.2fMB, Sys=%.2fMB, NumGC=%d",
 		float64(m.Alloc)/1024/1024,

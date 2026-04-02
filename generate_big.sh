@@ -14,7 +14,7 @@ BEGIN {
   split("Alice,Bob,Charlie,David,Eve,Frank,Grace,Hannah,Ian,Julia,Sam,Manuel,Francisco,Fred,Carlos", names, ",");
   split("Smith,Johnson,Williams,Brown,Jones,Garcia,Miller,Davis,Martinez,Lopez,Marshall,Andres", surnames, ",");
   split("Male,Female,Other", genders, ",");
-  split("New York,London,Berlin,Barcelona,Tokyo,Sydney,Paris,Dubai,Rome,Madrid,Beijing", cities, ",");
+  split("New York,London,Berlin,Barcelona,Tokyo,Sydney,Paris,Dubai,Rome,Madrid,Beijing,Nagoya,\"Grand Rapids\",Tampa", cities, ",");
   split("USA,UK,Germany,Japan,Australia,France,UAE,Italy,Spain,China", countries, ",");
   split("example.com,test.org,demo.net,sample.io", domains, ",");
   split("Chrome,Firefox,Safari,Edge,Opera", browsers, ",");
