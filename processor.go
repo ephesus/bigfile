@@ -2,29 +2,31 @@ package main
 
 import (
 	"bufio"
+	"bytes"
 	"encoding/csv"
 	"fmt"
 	"io"
 	"log"
-	"bytes"
 	"sync"
 )
 
 func processFile(file io.Reader, numWorkers int, chunkSize int) {
 	scanner := bufio.NewScanner(file)
 	payloadChan := make(chan *Chunk, numWorkers)
+	workerReportChan := make(chan int, numWorkers) // enough room for each worker to report one result
 	var wg sync.WaitGroup
 
 	for i := range numWorkers {
 		wg.Add(1)
 		go func(workerId int) {
 			defer wg.Done()
-			var Tokyo_count int = 0
+			TokyoCount := 0
 			for chunk := range payloadChan {
 				for _, payload := range chunk.payloads {
 					// Actual processing logic goes here
 					// fmt.Println(string(payload.Data))
 					r := csv.NewReader(bytes.NewReader(payload.Data))
+					// r.ReuseRecord = true
 
 					fields, err := r.Read()
 					if err != nil {
@@ -33,7 +35,7 @@ func processFile(file io.Reader, numWorkers int, chunkSize int) {
 					}
 
 					if fields[5] == "Tokyo" {
-						Tokyo_count++
+						TokyoCount++
 					}
 
 					releasePayload(payload)
@@ -41,7 +43,8 @@ func processFile(file io.Reader, numWorkers int, chunkSize int) {
 
 				releaseChunk(chunk)
 			}
-			fmt.Println(Tokyo_count)
+			fmt.Println(TokyoCount)
+			workerReportChan <- TokyoCount
 		}(i)
 	}
 
@@ -72,4 +75,10 @@ func processFile(file io.Reader, numWorkers int, chunkSize int) {
 	}()
 
 	wg.Wait()
+
+	finalTokyoCount := 0
+	for range numWorkers {
+		finalTokyoCount += <-workerReportChan
+	}
+	fmt.Println("Final Tokyo Count: ", finalTokyoCount)
 }
