@@ -11,6 +11,32 @@ import (
 )
 
 func addToHashMap(hm *map[string]int, val string) {
+	k := 10
+	counters := *hm
+
+	_, ok := counters[val]
+	if ok {
+		counters[val] = counters[val] + 1
+	} else {
+		counters[val] = 2
+
+		if len(counters) > k-1 {
+			for key := range counters {
+				counters[key]--
+				if counters[key] == 0 {
+					delete(counters, key)
+				}
+			}
+			//
+			// if len(counters) > 0 {
+			// 	for k, v := range counters {
+			//
+			// 		fmt.Printf("key: %v, val: %v", k, v)
+			// 	}
+			// 	fmt.Println("")
+			// }
+		}
+	}
 
 }
 
@@ -26,8 +52,6 @@ func processFile(file io.Reader, numWorkers int, chunkSize int) {
 			defer wg.Done()
 
 			counters := make(map[string]int)
-			k := 10
-
 			for chunk := range payloadChan {
 				for _, payload := range chunk.payloads {
 					// Actual processing logic
@@ -45,22 +69,7 @@ func processFile(file io.Reader, numWorkers int, chunkSize int) {
 						continue
 					}
 
-					_, ok := counters[fields[14]]
-					if ok {
-						counters[fields[14]]++
-					} else {
-						if len(counters) > k-1 {
-							for key := range counters {
-								counters[key]--
-								if counters[key] == 0 {
-									delete(counters, key)
-								}
-							}
-						}
-
-						counters[fields[14]] = 1
-					}
-
+					addToHashMap(&counters, fields[14])
 					//fmt.Printf("field14: %v", fields[14])
 
 					releasePayload(payload)
@@ -68,7 +77,6 @@ func processFile(file io.Reader, numWorkers int, chunkSize int) {
 
 				releaseChunk(chunk)
 			}
-			fmt.Println("last row: ", k)
 			fmt.Println("counter: ", counters)
 
 			workerReportChan <- counters
