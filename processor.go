@@ -10,20 +10,27 @@ import (
 	"sync"
 )
 
+func addToHashMap(hm *map[string]int, val string) {
+
+}
+
 func processFile(file io.Reader, numWorkers int, chunkSize int) {
 	scanner := bufio.NewScanner(file)
 	payloadChan := make(chan *Chunk, numWorkers)
-	workerReportChan := make(chan int, numWorkers) // enough room for each worker to report one result
+	workerReportChan := make(chan map[string]int, numWorkers) // enough room for each worker to report one result
 	var wg sync.WaitGroup
 
 	for i := range numWorkers {
 		wg.Add(1)
 		go func(workerId int) {
 			defer wg.Done()
-			TokyoCount := 0
+
+			counters := make(map[string]int)
+			k := 10
+
 			for chunk := range payloadChan {
 				for _, payload := range chunk.payloads {
-					// Actual processing logic goes here
+					// Actual processing logic
 					// fmt.Println(string(payload.Data))
 					r := csv.NewReader(bytes.NewReader(payload.Data))
 					// r.ReuseRecord = true
@@ -34,17 +41,37 @@ func processFile(file io.Reader, numWorkers int, chunkSize int) {
 						return
 					}
 
-					if fields[5] == "Tokyo" {
-						TokyoCount++
+					if len(fields) < 15 {
+						continue
 					}
+
+					_, ok := counters[fields[14]]
+					if ok {
+						counters[fields[14]]++
+					} else {
+						if len(counters) > k-1 {
+							for key := range counters {
+								counters[key]--
+								if counters[key] == 0 {
+									delete(counters, key)
+								}
+							}
+						}
+
+						counters[fields[14]] = 1
+					}
+
+					//fmt.Printf("field14: %v", fields[14])
 
 					releasePayload(payload)
 				}
 
 				releaseChunk(chunk)
 			}
-			fmt.Println(TokyoCount)
-			workerReportChan <- TokyoCount
+			fmt.Println("last row: ", k)
+			fmt.Println("counter: ", counters)
+
+			workerReportChan <- counters
 		}(i)
 	}
 
@@ -76,9 +103,16 @@ func processFile(file io.Reader, numWorkers int, chunkSize int) {
 
 	wg.Wait()
 
-	finalTokyoCount := 0
+	finalIPCount := make(map[string]int)
+
 	for range numWorkers {
-		finalTokyoCount += <-workerReportChan
+		tempIPCount := <-workerReportChan
+		for k, v := range tempIPCount {
+			finalIPCount[k] += v
+		}
 	}
-	fmt.Println("Final Tokyo Count: ", finalTokyoCount)
+
+	for k, v := range finalIPCount {
+		fmt.Printf("Final List of IPs: %v -> %v\n", k, v)
+	}
 }

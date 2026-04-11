@@ -11,7 +11,7 @@ type Chunk struct {
 }
 
 var payloadPool = sync.Pool{
-	New: func() interface{} {
+	New: func() any {
 		return NewPayload()
 	},
 }
@@ -23,7 +23,7 @@ func NewPayload() *Payload {
 }
 
 var chunkPool = sync.Pool{
-	New: func() interface{} {
+	New: func() any {
 		return &Chunk{
 			payloads: make([]*Payload, 0),
 		}

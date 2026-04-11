@@ -43,8 +43,8 @@ func main() {
 
 	processFile(file, *workers, *chunkSize)
 
-	printMemStats(false)
 	log.Printf("Processing completed in %v", time.Since(startTime))
+	printMemStats(false)
 }
 
 func printMemStats(doLoop bool) {
