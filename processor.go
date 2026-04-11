@@ -37,7 +37,6 @@ func addToHashMap(hm *map[string]int, val string) {
 			// }
 		}
 	}
-
 }
 
 func processFile(file io.Reader, numWorkers int, chunkSize int) {
@@ -69,6 +68,7 @@ func processFile(file io.Reader, numWorkers int, chunkSize int) {
 						continue
 					}
 
+					//pull the IP address field out
 					addToHashMap(&counters, fields[14])
 					//fmt.Printf("field14: %v", fields[14])
 
@@ -116,11 +116,16 @@ func processFile(file io.Reader, numWorkers int, chunkSize int) {
 	for range numWorkers {
 		tempIPCount := <-workerReportChan
 		for k, v := range tempIPCount {
-			finalIPCount[k] += v
+			_, ok := finalIPCount[k]
+			if ok {
+				finalIPCount[k] += v
+			} else {
+				finalIPCount[k] = v
+			}
 		}
 	}
 
 	for k, v := range finalIPCount {
-		fmt.Printf("Final List of IPs: %v -> %v\n", k, v)
+		fmt.Printf("Final List of IPs: \t%v -> \t%v\n", k, v)
 	}
 }
